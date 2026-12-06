@@ -10,8 +10,11 @@ Kalman filtering to provide accurate estimations.
 Example
 -------
 > clme = CLME(data_manager)
-> clme.set_offset(array([[0.0], [0.0]]))
+> clme.calibrate_on_walking(n_cycles=10)  # measured-side calibration of the offset
 > clme.compute()
+
+The offset can also be set manually with `clme.set_offset(array([[0.0], [0.0]]))`, or
+computed on another trial of the same user and reused (see `example.py`).
 > fig, axs = clme.complete_plot()
 """
 
@@ -159,6 +162,105 @@ class CLME(Estimator):
 
         self.offset[1] = value
 
+    def _filtered_input(self) -> array:
+        """
+        Get the measured-leg inputs (hip and knee position and velocity), filtered as in `compute`
+
+        Returns
+        -------
+        array
+            Filtered input data (n x 4)
+        """
+
+        data_in = self.data_manager.get_data(
+            ["q_r_hip", "qd_r_hip", "q_r_knee", "qd_r_knee"]
+        )
+
+        for i in [0, 1, 2, 3]:
+            data_in[:, i] = self.filter_input.apply(data_in[:, i])
+
+        return data_in
+
+    def calibrate(self, start_index: int, end_index: int) -> array:
+        """
+        Measured-side calibration of the CLME offset
+
+        Only the signals of the measured leg are used, so that the calibration is feasible
+        when the estimated leg is missing (e.g. after a hip-level amputation).
+        Over complete steady-state gait cycles, and assuming a symmetric gait, the mean
+        position of the estimated hip equals that of the measured hip, and its mean velocity
+        is zero. The offset is chosen so that the CLME estimate (without offset and without
+        Kalman filter) satisfies these two conditions:
+
+            offset = [mean(q_M,h) - mean(q_CLME), 0 - mean(qd_CLME)]
+
+        The resulting offset is stored in the `offset` attribute.
+
+        Parameters
+        ----------
+        start_index : int
+            First sample of the calibration window (start of a gait cycle)
+        end_index : int
+            Last sample (excluded) of the calibration window (start of a later gait cycle).
+            The window should contain complete gait cycles, e.g. ten.
+
+        Returns
+        -------
+        array
+            Calibrated offset (2 x 1)
+        """
+
+        data_in = self._filtered_input()
+        q_measured_hip = self.data_manager.get_data(["q_r_hip"])[:, 0]
+
+        # Raw CLME estimate: generic mapping, no user offset, no Kalman filter
+        raw = (self.a_matrix @ data_in.T + self.b_vector).T
+
+        window = slice(start_index, end_index)
+        self.offset = array(
+            [
+                [q_measured_hip[window].mean() - raw[window, 0].mean()],
+                [0.0 - raw[window, 1].mean()],
+            ]
+        )
+
+        return self.offset
+
+    def calibrate_on_walking(self, n_cycles: int = 10) -> array:
+        """
+        Measured-side calibration of the CLME offset on the first walking cycles of the trial
+
+        The walking task is detected with the `TaskManager` and decomposed into gait cycles
+        with the `Cycler` (cycles start at the maxima of the measured hip angle). The offset
+        is then computed with `calibrate` over the first `n_cycles` complete cycles (or all
+        available cycles if the walking task is shorter).
+
+        Parameters
+        ----------
+        n_cycles : int
+            Number of gait cycles used for the calibration. Default is 10.
+
+        Returns
+        -------
+        array
+            Calibrated offset (2 x 1)
+        """
+
+        # Imported here to avoid circular imports
+        from tasks import TaskManager
+        from cycler_decomposition import Cycler
+
+        walking = TaskManager(self.data_manager).get_interval("Walking")[0]
+        cycles = Cycler(self.data_manager).get_cycles(
+            start_index=walking[0], end_index=walking[1]
+        )
+
+        if len(cycles) < 2:
+            raise ValueError("Not enough gait cycles to calibrate the CLME offset")
+
+        start, end = cycles[0], cycles[min(n_cycles, len(cycles) - 1)]
+        return self.calibrate(start, end)
+
     def estimate(self, input_data: array, dt: float) -> None:
         """
         Estimate the output data from the input data
@@ -197,8 +299,6 @@ class CLME(Estimator):
                 i, :
             ] + self.kalman_gain @ estimate[i + 1, :]
 
-        data_out[:, :] = estimate[:, :]
-
         return data_out
 
     def compute(self) -> None:
@@ -208,13 +308,8 @@ class CLME(Estimator):
         Store the result in the `output_data` attribute
         """
 
-        # Load the data from the data manager
-        data_in = self.data_manager.get_data(
-            ["q_r_hip", "qd_r_hip", "q_r_knee", "qd_r_knee"]
-        )
-
-        for i in [0, 1, 2, 3]:
-            data_in[:, i] = self.filter_input.apply(data_in[:, i])
+        # Load the (filtered) data from the data manager
+        data_in = self._filtered_input()
 
         # Estimate the data
         self.output_data = self.estimate(data_in, self.data_manager.get_dt())
@@ -334,6 +429,10 @@ if __name__ == "__main__":
     dm = DataManager()
     dm.load_data("P01", "exp_transition_03-S3_01", ds.DEVILLEZ)
     clme = CLME(dm)
+
+    # Measured-side calibration of the offset on the first ten walking cycles
+    clme.calibrate_on_walking(n_cycles=10)
+    print("Calibrated offset:", clme.offset.reshape(-1))
 
     clme.compute()
 

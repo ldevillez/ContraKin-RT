@@ -201,18 +201,19 @@ class AO(Estimator):
         freq = arange(1, self.n_osc + 1) * self.omega
 
         # Precompute the sum of the alphas
-        sum_alpha = npsum(self.alphas)
+        sum_alpha = npsum(self.alphas[1:])
 
         # get variation of variable
-        phi_dot = freq + self.nu_phi * epsilon * cos(self.phis) / sum_alpha
-        omega_dot = self.nu_omega * epsilon * cos(self.phis[0]) / sum_alpha
-        alpha_dot = self.eta * epsilon * sin(self.phis)
-        alpha_0_dot = self.eta * epsilon
-
-        # Avoid large change for small alphas
+        # Phase and frequency learning are disabled while the amplitudes are too small
+        # (e.g. at the start, where alpha_j = 0), to avoid large changes and a division by zero
         if abs(sum_alpha) < 3e-2:
             phi_dot = freq
             omega_dot = 0
+        else:
+            phi_dot = freq + self.nu_phi * epsilon * cos(self.phis) / sum_alpha
+            omega_dot = self.nu_omega * epsilon * cos(self.phis[0]) / sum_alpha
+        alpha_dot = self.eta * epsilon * sin(self.phis)
+        alpha_0_dot = self.eta * epsilon
 
         # Learn
         self.phis += delta_t * phi_dot

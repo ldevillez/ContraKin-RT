@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/1149863443.svg)](https://doi.org/10.5281/zenodo.18509311)
 
-This repository contains the code for the paper "Design and Control of the AUHRA Active Prosthesis for Replacing the Hip after Disarticulation" (submitted).
+This repository contains the code for the paper "Real-Time Estimation of Contralateral Hip Kinematics Across Standing, Walking, and Transitions" (submitted).
 
 The code estimates the kinematics of a hip joint based on the kinematics of the contralateral leg using:
 - **CLME (Complementary Limb Motion Estimation)** ([paper](https://ieeexplore.ieee.org/abstract/document/4668434))
@@ -31,7 +31,7 @@ pip install -r requirements.txt
 
 ### Estimators
 - [`ao_estimator.py`](src/ao_estimator.py): Implements the Adaptive Oscillators estimator for hip kinematics.
-- [`clme_estimator.py`](src/clme_estimator.py): Implements the Complementary Limb Motion Estimator.
+- [`clme_estimator.py`](src/clme_estimator.py): Implements the Complementary Limb Motion Estimator, including the measured-side calibration of its offset (`calibrate`, `calibrate_on_walking`).
 - [`cao_estimator.py`](src/cao_estimator.py): Combines CLME and AO estimators for smooth transitions.
 - [`standing_estimator.py`](src/standing_estimator.py): Estimates standing phases using exponential filtering.
 - [`standwalk_estimator.py`](src/standwalk_estimator.py): Combines standing and walking estimators for transitions.
@@ -42,7 +42,7 @@ pip install -r requirements.txt
 
 ### Utilities
 - [`tasks.py`](src/tasks.py): Division of the trials into tasks for post processing
-- [`parameter_manager.py`](src/parameter_manager.py): Manages estimator parameters.
+- [`parameter_manager.py`](src/parameter_manager.py): Manages estimator parameters (hand-tuned CLME offsets in `parameters.yml`, an alternative to the calibration).
 - ['cycler_decomposition.py'](src/cycler_decomposition.py): Implement cycle by cycle decompositon of the walking task.
 
 ## Usage
@@ -59,6 +59,19 @@ ao = AO(dm)
 ao.compute()
 fig, axs = ao.complete_plot()
 ```
+
+### CLME calibration
+The only user-specific parameter is the CLME offset. It can be calibrated from the measured leg only, over about ten steady-state gait cycles:
+over complete cycles, the mean position of the estimated hip should equal that of the measured hip, and its mean velocity should be zero.
+
+```python
+clme = CLME(dm)
+clme.calibrate_on_walking(n_cycles=10)   # first ten cycles of the walking task of this trial
+# or, for any window of complete gait cycles: clme.calibrate(start_index, end_index)
+clme.compute()
+```
+
+In the paper, the offset is calibrated on the first trial of each participant and reused for the other trials (see `multiple_SW_errors` in [`example.py`](src/example.py)).
 
 ## Real-Time Implementation
 No real-time implementation is provided in this repository as it will depend on your specific hardware and software environment. However, the estimators are designed to work in real-time applications. You can adapt the code from the estimators to your real-time system. A transposition was done to work with ROS2.

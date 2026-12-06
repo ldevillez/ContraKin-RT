@@ -18,3 +18,15 @@ CLME:
     P06:
       offset_pos: 24.8
       offset_vel: -5
+    P07:
+      offset_pos: 15.3
+      offset_vel: 40
+    P08:
+      offset_pos: 14.8
+      offset_vel: 20
+    P09:
+      offset_pos: 28.8
+      offset_vel: -5
+    P10:
+      offset_pos: 14.8
+      offset_vel: 25

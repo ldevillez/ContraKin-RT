@@ -12,6 +12,14 @@ whitelist:
       - exp_transition_03
     P06:
       - exp_transition_03
+    P07:
+      - exp_transition_03
+    P08:
+      - exp_transition_03
+    P09:
+      - exp_transition_03
+    P10:
+      - exp_transition_03
 blacklist:
   NONE:
   DEVILLEZ:
@@ -23,3 +31,15 @@ blacklist:
     P05:
       - exp_transition_03-S3_08
       - exp_transition_03-S3_14
+    P07:
+      - exp_transition_03-S3_04
+    P08:
+      - exp_transition_03-S3_11 # Wavy signals -> cycle detection fails
+    P09:
+      - exp_transition_03-S3_08
+      - exp_transition_03-S3_17 # Too many trials
+    P10:
+      - exp_transition_03-S3_16 # Too many trials
+      - exp_transition_03-S3_17
+      - exp_transition_03-S3_18
+      - exp_transition_03-S3_19
