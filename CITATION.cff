@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ContraKin-RT"
+abstract: "Real-time estimation of the kinematics of a hip from the kinematics of the contralateral leg, fusing Complementary Limb Motion Estimation (CLME), adaptive oscillators (AO) and a standing estimator."
+type: software
+authors:
+  - family-names: "Devillez"
+    given-names: "Louis"
+    affiliation: "UTwente"
+  - family-names: "Ronsse"
+    given-names: "Renaud"
+    affiliation: "UCLouvain"
+    orcid: "https://orcid.org/0000-0003-0823-9633"
+repository-code: "https://github.com/ldevillez/ContraKin-RT"
+doi: "10.5281/zenodo.18509311"
+license: LGPL-2.1-only

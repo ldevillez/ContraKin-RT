@@ -4,6 +4,8 @@
 
 This repository contains the code for the paper "Real-Time Estimation of Contralateral Hip Kinematics Across Standing, Walking, and Transitions" (submitted).
 
+**Authors:** Louis Devillez and Renaud Ronsse
+
 The code estimates the kinematics of a hip joint based on the kinematics of the contralateral leg using:
 - **CLME (Complementary Limb Motion Estimation)** ([paper](https://ieeexplore.ieee.org/abstract/document/4668434))
 - **AO (Adaptive Oscillators)** ([paper](https://ieeexplore.ieee.org/abstract/document/6428719))
@@ -14,7 +16,7 @@ The code estimates the kinematics of a hip joint based on the kinematics of the 
 
 ## Datasets
 The datasets used for evaluation are stored in the `datasets/` folder.
-The code is made to interface directly with the Devillez dataset: `Devillez, Louis, 2026, "IMU-Based Lower-Limb Kinematics Dataset for Treadmill Walking with Gait Transitions", https://doi.org/10.14428/DVN/ZEYMF5, Open Data @ UCLouvain`
+The code is made to interface directly with the Devillez dataset: `Devillez, Louis; Ronsse, Renaud, 2026, "IMU-Based Lower-Limb Kinematics Dataset for Treadmill Walking with Gait Transitions", https://doi.org/10.14428/DVN/ZEYMF5, Open Data @ UCLouvain`
 
 To load and use datasets, refer to the [dataset_manager.py](src/dataset_manager.py) script.
 
@@ -43,7 +45,7 @@ pip install -r requirements.txt
 ### Utilities
 - [`tasks.py`](src/tasks.py): Division of the trials into tasks for post processing
 - [`parameter_manager.py`](src/parameter_manager.py): Manages estimator parameters (hand-tuned CLME offsets in `parameters.yml`, an alternative to the calibration).
-- ['cycler_decomposition.py'](src/cycler_decomposition.py): Implement cycle by cycle decompositon of the walking task.
+- [`cycler_decomposition.py`](src/cycler_decomposition.py): Cycle-by-cycle decomposition of the walking task.
 
 ## Usage
 
@@ -75,6 +77,10 @@ In the paper, the offset is calibrated on the first trial of each participant an
 
 ## Real-Time Implementation
 No real-time implementation is provided in this repository as it will depend on your specific hardware and software environment. However, the estimators are designed to work in real-time applications. You can adapt the code from the estimators to your real-time system. A transposition was done to work with ROS2.
+
+## Citation
+If you use this code, please cite it with its Zenodo DOI ([10.5281/zenodo.18509311](https://doi.org/10.5281/zenodo.18509311), all versions), together with the paper.
+The citation metadata are also available in [`CITATION.cff`](CITATION.cff) (GitHub "Cite this repository" button).
 
 ## License
 This project is licensed under the GNU Lesser General Public License - see the [LICENSE](LICENSE) file for details.
