@@ -6,7 +6,7 @@ type: software
 authors:
   - family-names: "Devillez"
     given-names: "Louis"
-    affiliation: "UTwente"
+    orcid: "https://orcid.org/0000-0002-5589-7156"
   - family-names: "Ronsse"
     given-names: "Renaud"
     affiliation: "UCLouvain"
