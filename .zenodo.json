@@ -1,0 +1,25 @@
+{
+  "title": "ContraKin-RT",
+  "upload_type": "software",
+  "description": "Real-time estimation of the kinematics of a hip from the kinematics of the contralateral leg, fusing Complementary Limb Motion Estimation (CLME), adaptive oscillators (AO) and a standing estimator. Code of the paper \"Real-Time Estimation of Contralateral Hip Kinematics Across Standing, Walking, and Transitions\".",
+  "creators": [
+    {
+      "name": "Devillez, Louis",
+      "orcid": "0000-0002-5589-7156"
+    },
+    {
+      "name": "Ronsse, Renaud",
+      "affiliation": "UCLouvain",
+      "orcid": "0000-0003-0823-9633"
+    }
+  ],
+  "license": "LGPL-2.1-only",
+  "related_identifiers": [
+    {
+      "identifier": "10.14428/DVN/ZEYMF5",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    }
+  ]
+}
